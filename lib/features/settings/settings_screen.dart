@@ -5,6 +5,7 @@
 // - No Paywall access
 // - Ads handled globally
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -14,6 +15,7 @@ import '../../app/app_controller.dart';
 import '../../app/app_scope.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/subscription/subscription_manager.dart';
+import '../../services/share/app_share_message.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -31,12 +33,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   // ✅ Share anchor for iPad (popover)
   final GlobalKey _shareKey = GlobalKey();
-
-  static const String _appleUrl =
-      'https://apps.apple.com/us/app/showmyname-display/id6758596742';
-  static const String _googleUrl =
-      'https://play.google.com/store/apps/details?id=com.liisgo.showmyname&utm_source=na_Med';
-  static const String _liisgoWebsite = 'https://liisgo.com';
 
   @override
   void initState() {
@@ -183,17 +179,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   // ✅ FIX iPad: anchor the share sheet to the share button (popover)
   Future<void> _shareApp() async {
-    const msg = '✨ ShowMyName ✨\n\n'
-        'Turn your phone into a digital sign.\n'
-        'Perfect for events, airports, and concerts.\n\n'
-        'Convierte tu teléfono en un letrero digital.\n'
-        'Ideal para eventos, aeropuertos y conciertos.\n\n'
-        'Download / Descárgala:\n'
-        'iOS: $_appleUrl\n'
-        'Android: $_googleUrl\n\n\n'
-        'Website: $_liisgoWebsite';
+    final msg = AppShareMessage.forPlatform(defaultTargetPlatform);
 
-    // Prefer the exact button context (best for iPad popover).
     final anchorContext = _shareKey.currentContext ?? context;
     final box = anchorContext.findRenderObject() as RenderBox?;
 

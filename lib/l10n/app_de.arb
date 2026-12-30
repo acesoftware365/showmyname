@@ -137,5 +137,14 @@
   "italicText": "Kursiv",
   "underlineText": "Unterstrichen",
   "signIcon": "Symbol",
-  "editSign": "Bearbeiten"
+  "editSign": "Bearbeiten",
+  "pickupShort": "Abholen",
+  "eventShort": "Event",
+  "colorShort": "Farbe",
+  "drawShort": "Zeichnen",
+  "handwritingMode": "Handschrift",
+  "shareImage": "Bild teilen",
+  "choosePhoto": "Foto wählen",
+  "drawMessage": "Nachricht zeichnen",
+  "stopRotationToShare": "Zum Teilen eines Bildes den Bildwechsel ausschalten"
 }

@@ -494,4 +494,32 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get editSign => 'Bearbeiten';
+
+  @override
+  String get pickupShort => 'Abholen';
+
+  @override
+  String get eventShort => 'Event';
+
+  @override
+  String get colorShort => 'Farbe';
+
+  @override
+  String get drawShort => 'Zeichnen';
+
+  @override
+  String get handwritingMode => 'Handschrift';
+
+  @override
+  String get shareImage => 'Bild teilen';
+
+  @override
+  String get choosePhoto => 'Foto wählen';
+
+  @override
+  String get drawMessage => 'Nachricht zeichnen';
+
+  @override
+  String get stopRotationToShare =>
+      'Zum Teilen eines Bildes den Bildwechsel ausschalten';
 }

@@ -489,4 +489,31 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get editSign => '编辑';
+
+  @override
+  String get pickupShort => '接机';
+
+  @override
+  String get eventShort => '活动';
+
+  @override
+  String get colorShort => '颜色';
+
+  @override
+  String get drawShort => '手写';
+
+  @override
+  String get handwritingMode => '手写';
+
+  @override
+  String get shareImage => '分享图片';
+
+  @override
+  String get choosePhoto => '选择照片';
+
+  @override
+  String get drawMessage => '手写留言';
+
+  @override
+  String get stopRotationToShare => '关闭轮播以分享单张图片';
 }

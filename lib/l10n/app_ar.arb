@@ -137,5 +137,14 @@
   "italicText": "مائل",
   "underlineText": "تسطير",
   "signIcon": "رمز",
-  "editSign": "تعديل"
+  "editSign": "تعديل",
+  "pickupShort": "استقبال",
+  "eventShort": "فعالية",
+  "colorShort": "لون",
+  "drawShort": "رسم",
+  "handwritingMode": "خط اليد",
+  "shareImage": "مشاركة الصورة",
+  "choosePhoto": "اختيار صورة",
+  "drawMessage": "ارسم رسالة",
+  "stopRotationToShare": "أوقف التناوب لمشاركة صورة واحدة"
 }

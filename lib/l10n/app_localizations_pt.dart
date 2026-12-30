@@ -493,4 +493,32 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get editSign => 'Editar';
+
+  @override
+  String get pickupShort => 'Buscar';
+
+  @override
+  String get eventShort => 'Evento';
+
+  @override
+  String get colorShort => 'Cor';
+
+  @override
+  String get drawShort => 'Desenho';
+
+  @override
+  String get handwritingMode => 'Escrita à mão';
+
+  @override
+  String get shareImage => 'Compartilhar imagem';
+
+  @override
+  String get choosePhoto => 'Escolher foto';
+
+  @override
+  String get drawMessage => 'Desenhar mensagem';
+
+  @override
+  String get stopRotationToShare =>
+      'Desative a rotação para compartilhar uma imagem';
 }

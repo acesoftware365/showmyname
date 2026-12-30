@@ -150,5 +150,14 @@
   "italicText": "Cursiva",
   "underlineText": "Subrayado",
   "signIcon": "Icono",
-  "editSign": "Editar"
+  "editSign": "Editar",
+  "pickupShort": "Recoger",
+  "eventShort": "Evento",
+  "colorShort": "Color",
+  "drawShort": "Dibujo",
+  "handwritingMode": "Escritura a mano",
+  "shareImage": "Compartir imagen",
+  "choosePhoto": "Elegir una foto",
+  "drawMessage": "Dibujar un mensaje",
+  "stopRotationToShare": "Desactiva la rotación para compartir una imagen"
 }

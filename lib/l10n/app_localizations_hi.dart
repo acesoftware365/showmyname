@@ -491,4 +491,31 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get editSign => 'संपादित करें';
+
+  @override
+  String get pickupShort => 'पिकअप';
+
+  @override
+  String get eventShort => 'इवेंट';
+
+  @override
+  String get colorShort => 'रंग';
+
+  @override
+  String get drawShort => 'चित्र';
+
+  @override
+  String get handwritingMode => 'हस्तलेखन';
+
+  @override
+  String get shareImage => 'चित्र शेयर करें';
+
+  @override
+  String get choosePhoto => 'फ़ोटो चुनें';
+
+  @override
+  String get drawMessage => 'संदेश लिखें';
+
+  @override
+  String get stopRotationToShare => 'एक चित्र शेयर करने के लिए रोटेशन बंद करें';
 }

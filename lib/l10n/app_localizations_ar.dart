@@ -492,4 +492,31 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get editSign => 'تعديل';
+
+  @override
+  String get pickupShort => 'استقبال';
+
+  @override
+  String get eventShort => 'فعالية';
+
+  @override
+  String get colorShort => 'لون';
+
+  @override
+  String get drawShort => 'رسم';
+
+  @override
+  String get handwritingMode => 'خط اليد';
+
+  @override
+  String get shareImage => 'مشاركة الصورة';
+
+  @override
+  String get choosePhoto => 'اختيار صورة';
+
+  @override
+  String get drawMessage => 'ارسم رسالة';
+
+  @override
+  String get stopRotationToShare => 'أوقف التناوب لمشاركة صورة واحدة';
 }

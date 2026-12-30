@@ -1067,6 +1067,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit'**
   String get editSign;
+
+  /// No description provided for @pickupShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup'**
+  String get pickupShort;
+
+  /// No description provided for @eventShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Event'**
+  String get eventShort;
+
+  /// No description provided for @colorShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get colorShort;
+
+  /// No description provided for @drawShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw'**
+  String get drawShort;
+
+  /// No description provided for @handwritingMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Handwriting'**
+  String get handwritingMode;
+
+  /// No description provided for @shareImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Share image'**
+  String get shareImage;
+
+  /// No description provided for @choosePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a photo'**
+  String get choosePhoto;
+
+  /// No description provided for @drawMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw a message'**
+  String get drawMessage;
+
+  /// No description provided for @stopRotationToShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off rotation to share one image'**
+  String get stopRotationToShare;
 }
 
 class _AppLocalizationsDelegate

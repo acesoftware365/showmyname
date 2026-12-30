@@ -137,5 +137,14 @@
   "italicText": "斜体",
   "underlineText": "下線",
   "signIcon": "アイコン",
-  "editSign": "編集"
+  "editSign": "編集",
+  "pickupShort": "お迎え",
+  "eventShort": "イベント",
+  "colorShort": "カラー",
+  "drawShort": "手書き",
+  "handwritingMode": "手書き",
+  "shareImage": "画像を共有",
+  "choosePhoto": "写真を選択",
+  "drawMessage": "メッセージを書く",
+  "stopRotationToShare": "画像を共有するには自動切替をオフにしてください"
 }

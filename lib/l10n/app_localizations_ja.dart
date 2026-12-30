@@ -490,4 +490,31 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get editSign => '編集';
+
+  @override
+  String get pickupShort => 'お迎え';
+
+  @override
+  String get eventShort => 'イベント';
+
+  @override
+  String get colorShort => 'カラー';
+
+  @override
+  String get drawShort => '手書き';
+
+  @override
+  String get handwritingMode => '手書き';
+
+  @override
+  String get shareImage => '画像を共有';
+
+  @override
+  String get choosePhoto => '写真を選択';
+
+  @override
+  String get drawMessage => 'メッセージを書く';
+
+  @override
+  String get stopRotationToShare => '画像を共有するには自動切替をオフにしてください';
 }

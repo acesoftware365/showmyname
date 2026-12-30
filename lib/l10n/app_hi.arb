@@ -137,5 +137,14 @@
   "italicText": "इटैलिक",
   "underlineText": "रेखांकित",
   "signIcon": "चिह्न",
-  "editSign": "संपादित करें"
+  "editSign": "संपादित करें",
+  "pickupShort": "पिकअप",
+  "eventShort": "इवेंट",
+  "colorShort": "रंग",
+  "drawShort": "चित्र",
+  "handwritingMode": "हस्तलेखन",
+  "shareImage": "चित्र शेयर करें",
+  "choosePhoto": "फ़ोटो चुनें",
+  "drawMessage": "संदेश लिखें",
+  "stopRotationToShare": "एक चित्र शेयर करने के लिए रोटेशन बंद करें"
 }

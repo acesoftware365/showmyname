@@ -14,6 +14,7 @@ import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:go_router/go_router.dart';
@@ -28,6 +29,7 @@ import '../display/widgets/handwriting_sign.dart';
 import '../../services/logo/logo_storage_service.dart';
 import '../../services/analytics/analytics_service.dart';
 import '../../services/subscription/subscription_manager.dart';
+import '../../services/share/app_share_message.dart';
 import 'widgets/mode_selector.dart';
 import 'widgets/scrollable_mode_dock.dart';
 import '../display/display_screen.dart';
@@ -77,11 +79,6 @@ class _HomeScreenState extends State<HomeScreen>
     for (final mode in HomeMode.values) mode: GlobalKey(),
   };
 
-  static const String _appleUrl =
-      'https://apps.apple.com/us/app/showmyname-display/id6758596742';
-  static const String _googleUrl =
-      'https://play.google.com/store/apps/details?id=com.liisgo.showmyname&utm_source=na_Med';
-  static const String _liisgoWebsite = 'https://liisgo.com';
   static const int _maxHandwritingLayers = 5;
 
   // ✅ Presets
@@ -543,15 +540,7 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   Future<void> _shareApp() async {
-    const msg = '✨ ShowMyName ✨\n\n'
-        'Turn your phone into a digital sign.\n'
-        'Perfect for events, airports, and concerts.\n\n'
-        'Convierte tu teléfono en un letrero digital.\n'
-        'Ideal para eventos, aeropuertos y conciertos.\n\n'
-        'Download / Descárgala:\n'
-        'iOS: $_appleUrl\n'
-        'Android: $_googleUrl\n\n\n'
-        'Website: $_liisgoWebsite';
+    final msg = AppShareMessage.forPlatform(defaultTargetPlatform);
 
     final anchorContext = _shareKey.currentContext ?? context;
     final box = anchorContext.findRenderObject() as RenderBox?;
@@ -1328,7 +1317,7 @@ class _HomeScreenState extends State<HomeScreen>
   Widget _buildLivePreview(
     AppLocalizations t, {
     double height = 190,
-    Alignment alignment = Alignment.topLeft,
+    Alignment alignment = Alignment.center,
     GlobalKey? captureKey,
   }) {
     // Render at the final viewport size, then scale the whole scene uniformly.
@@ -1357,11 +1346,75 @@ class _HomeScreenState extends State<HomeScreen>
 
     // The FittedBox may leave unused space around the sign. Keep that entire
     // export canvas opaque so sharing never turns those areas white.
-    return RepaintBoundary(
+    final capture = RepaintBoundary(
       key: captureKey,
       child: ColoredBox(
         color: _previewConfig().backgroundColor,
         child: preview,
+      ),
+    );
+
+    final compact = media.size.width < 600;
+    if (_homeMode == HomeMode.logo && !_logoExistsSync) {
+      return _emptyPreview(t.choosePhoto, Icons.add_photo_alternate_outlined,
+          _pickLogo, const ValueKey('sign-preview'));
+    }
+    if (!compact) return capture;
+    return Semantics(
+      button: true,
+      label: t.editSign,
+      child: GestureDetector(
+        key: const ValueKey('edit-from-preview'),
+        behavior: HitTestBehavior.opaque,
+        onTap: switch (_homeMode) {
+          HomeMode.event => _openConcertPreviewPopup,
+          HomeMode.logo => _openLogoEditor,
+          _ => () => setState(() {
+                _adjustmentTab = 0;
+                _compactEditorOpen = true;
+              }),
+        },
+        child:
+            ClipRRect(borderRadius: BorderRadius.circular(18), child: capture),
+      ),
+    );
+  }
+
+  Widget _emptyPreview(
+      String label, IconData icon, VoidCallback action, Key key) {
+    final colors = Theme.of(context).colorScheme;
+    return Material(
+      key: key,
+      color: colors.surfaceContainerHigh,
+      shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: BorderSide(color: colors.outlineVariant)),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: const ValueKey('create-from-preview'),
+        onTap: _loading ? null : action,
+        child: LayoutBuilder(builder: (context, bounds) {
+          final roomy = bounds.maxHeight >= 180;
+          return Center(
+              child: Padding(
+            padding: const EdgeInsets.all(8),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              if (roomy) ...[
+                CircleAvatar(
+                    radius: 34,
+                    backgroundColor: colors.primaryContainer,
+                    child:
+                        Icon(icon, size: 34, color: colors.onPrimaryContainer)),
+                const SizedBox(height: 14),
+              ],
+              Flexible(
+                  child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(label,
+                          style: Theme.of(context).textTheme.titleMedium))),
+            ]),
+          ));
+        }),
       ),
     );
   }
@@ -1507,6 +1560,18 @@ class _HomeScreenState extends State<HomeScreen>
     );
   }
 
+  ButtonStyle _secondaryAction({bool iconOnly = false}) {
+    final colors = Theme.of(context).colorScheme;
+    return FilledButton.styleFrom(
+      minimumSize: const Size(0, 48),
+      padding: iconOnly
+          ? EdgeInsets.zero
+          : const EdgeInsets.symmetric(horizontal: 12),
+      backgroundColor: colors.surfaceContainerHigh,
+      foregroundColor: colors.primary,
+    );
+  }
+
   Widget _buildCompactTextLayout(
       AppLocalizations t, BoxConstraints constraints) {
     final editorBottom = (MediaQuery.viewInsetsOf(context).bottom - 120).clamp(
@@ -1518,8 +1583,8 @@ class _HomeScreenState extends State<HomeScreen>
           left: 12,
           right: 12,
           bottom: 76,
-          child: ColoredBox(
-            color: _currentBackgroundColor,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(18),
             child: _buildLivePreview(t,
                 alignment: Alignment.center,
                 height:
@@ -1544,13 +1609,13 @@ class _HomeScreenState extends State<HomeScreen>
               ),
               const SizedBox(width: 8),
               Tooltip(
-                message: 'Share image',
+                message: t.shareImage,
                 child: SizedBox(
                   width: 48,
                   height: 48,
                   child: FilledButton.tonal(
                     key: const ValueKey('share-created-image'),
-                    style: FilledButton.styleFrom(padding: EdgeInsets.zero),
+                    style: _secondaryAction(iconOnly: true),
                     onPressed: _shareCreatedImage,
                     child: const Icon(Icons.ios_share),
                   ),
@@ -1560,11 +1625,13 @@ class _HomeScreenState extends State<HomeScreen>
               Expanded(
                 child: FilledButton.tonalIcon(
                   key: const ValueKey('open-compact-editor'),
-                  style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+                  style: _secondaryAction(),
                   onPressed: () =>
                       setState(() => _compactEditorOpen = !_compactEditorOpen),
-                  icon: const Icon(Icons.tune),
-                  label: Text(t.editSign),
+                  icon: Icon(_compactEditorOpen ? Icons.close : Icons.tune),
+                  label: Text(_compactEditorOpen
+                      ? MaterialLocalizations.of(context).closeButtonLabel
+                      : t.editSign),
                 ),
               ),
             ],
@@ -2709,14 +2776,47 @@ class _HomeScreenState extends State<HomeScreen>
     );
   }
 
-  Widget _buildModeDockItem(AppLocalizations t, HomeMode mode) {
-    final label = switch (mode) {
-      HomeMode.airport => t.airportPickup,
-      HomeMode.event => t.concertEvent,
-      HomeMode.colorWave => t.colorWave,
-      HomeMode.handwriting => 'Handwriting',
-      HomeMode.logo => t.logo,
-    };
+  String _modeLabel(AppLocalizations t, HomeMode mode, {bool short = false}) =>
+      switch (mode) {
+        HomeMode.airport => short ? t.pickupShort : t.airportPickup,
+        HomeMode.event => short ? t.eventShort : t.concertEvent,
+        HomeMode.colorWave => short ? t.colorShort : t.colorWave,
+        HomeMode.handwriting => short ? t.drawShort : t.handwritingMode,
+        HomeMode.logo => t.logo,
+      };
+
+  bool _fitsCompactDock(AppLocalizations t, double width) {
+    final slot = (width - 12) / HomeMode.values.length;
+    if (slot < 52) return false;
+    final painter = TextPainter(
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    );
+    try {
+      for (final mode in HomeMode.values) {
+        painter.text = TextSpan(
+          text: _modeLabel(t, mode, short: true),
+          style: Theme.of(context)
+              .textTheme
+              .labelSmall
+              ?.copyWith(fontWeight: FontWeight.w700),
+        );
+        painter.layout();
+        if (painter.width > slot - 8) return false;
+      }
+      return true;
+    } finally {
+      painter.dispose();
+    }
+  }
+
+  Widget _buildModeDockItem(AppLocalizations t, HomeMode mode,
+      {bool compact = false}) {
+    final selected = _homeMode == mode;
+    final colors = Theme.of(context).colorScheme;
+    final foreground = selected ? colors.onPrimary : colors.onSurfaceVariant;
+    final label = _modeLabel(t, mode);
     final icon = switch (mode) {
       HomeMode.airport => Icons.flight,
       HomeMode.event => Icons.mic_none,
@@ -2724,32 +2824,43 @@ class _HomeScreenState extends State<HomeScreen>
       HomeMode.handwriting => Icons.draw_outlined,
       HomeMode.logo => Icons.image_outlined,
     };
-
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 3),
+      padding: EdgeInsets.symmetric(horizontal: compact ? 2 : 3),
       child: Semantics(
-        selected: _homeMode == mode,
-        child: Material(
-          color: _homeMode == mode
-              ? Theme.of(context).colorScheme.secondaryContainer
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(18),
-          child: KeyedSubtree(
-            key: _modeItemKeys[mode],
-            child: InkWell(
-              key: ValueKey('mode-${mode.name}'),
-              borderRadius: BorderRadius.circular(18),
-              onTap: () => _handleModeChanged(mode),
-              child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(icon, size: 24),
-                    const SizedBox(height: 4),
-                    Text(label, style: Theme.of(context).textTheme.labelSmall),
-                  ],
+        selected: selected,
+        button: true,
+        label: label,
+        child: Tooltip(
+          message: label,
+          excludeFromSemantics: true,
+          child: Material(
+            color: selected ? colors.primary : Colors.transparent,
+            borderRadius: BorderRadius.circular(16),
+            child: KeyedSubtree(
+              key: _modeItemKeys[mode],
+              child: InkWell(
+                key: ValueKey('mode-${mode.name}'),
+                borderRadius: BorderRadius.circular(16),
+                onTap: () => _handleModeChanged(mode),
+                child: ExcludeSemantics(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                        horizontal: compact ? 2 : 10, vertical: 8),
+                    child: Column(mainAxisSize: MainAxisSize.min, children: [
+                      Icon(icon, size: 24, color: foreground),
+                      const SizedBox(height: 4),
+                      Text(_modeLabel(t, mode, short: compact),
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context)
+                              .textTheme
+                              .labelSmall
+                              ?.copyWith(
+                                  color: foreground,
+                                  fontWeight: selected
+                                      ? FontWeight.w700
+                                      : FontWeight.w500)),
+                    ]),
+                  ),
                 ),
               ),
             ),
@@ -3156,9 +3267,13 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   Widget _buildHandwritingPreviewCanvas({
-    Key? key,
+    required Key key,
     GlobalKey? captureKey,
   }) {
+    if (!_hasHandwriting) {
+      return _emptyPreview(AppLocalizations.of(context).drawMessage,
+          Icons.draw_outlined, _openHandwritingEditor, key);
+    }
     final sign = HandwritingSign(
       layers: _copyHandwritingLayers(),
       color: _handwritingColor,
@@ -3167,32 +3282,40 @@ class _HomeScreenState extends State<HomeScreen>
       emptyLabel: 'Handwriting display',
       preview: true,
     );
-    return Container(
-      key: key,
-      decoration: BoxDecoration(
-        color: _handwritingBackgroundColor,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.primary.withOpacity(0.65),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Theme.of(context).colorScheme.primary.withOpacity(0.22),
-            blurRadius: 22,
-          ),
-        ],
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: captureKey == null
-          ? sign
-          : RepaintBoundary(
-              key: captureKey,
-              child: ColoredBox(
-                color: _handwritingBackgroundColor,
-                child: sign,
-              ),
+    return GestureDetector(
+        onTap: _openHandwritingEditor,
+        child: Container(
+          key: key,
+          decoration: BoxDecoration(
+            color: _handwritingBackgroundColor,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: Theme.of(context).colorScheme.primary.withOpacity(0.65),
             ),
-    );
+            boxShadow: [
+              BoxShadow(
+                color: Theme.of(context).colorScheme.primary.withOpacity(0.22),
+                blurRadius: 22,
+              ),
+            ],
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: captureKey == null
+              ? sign
+              : RepaintBoundary(
+                  key: captureKey,
+                  child: ColoredBox(
+                    color: _handwritingBackgroundColor,
+                    child: sign,
+                  ),
+                ),
+        ));
+  }
+
+  double _compactPreviewHeight(BoxConstraints constraints) {
+    // Reserve both action rows, their gaps and outer padding before sizing the sign.
+    const controls = 2 * 52 + 2 * 12 + 8 + 12;
+    return (constraints.maxHeight - controls).clamp(80.0, double.infinity);
   }
 
   Widget _buildNarrowHandwritingLayout(
@@ -3200,10 +3323,10 @@ class _HomeScreenState extends State<HomeScreen>
     BoxConstraints constraints,
     bool showRotateHint,
   ) {
-    final chromeHeight = showRotateHint ? 260.0 : 150.0;
-    final previewHeight =
-        (constraints.maxHeight - chromeHeight).clamp(140.0, 250.0).toDouble();
-    return Padding(
+    final previewHeight = _compactPreviewHeight(constraints) -
+        (showRotateHint && constraints.maxHeight >= 400 ? 76 : 0);
+    return SingleChildScrollView(
+      key: ValueKey(_homeMode),
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -3218,17 +3341,14 @@ class _HomeScreenState extends State<HomeScreen>
           const SizedBox(height: 12),
           SizedBox(
             height: 52,
-            child: FilledButton.icon(
+            child: FilledButton.tonalIcon(
               key: const ValueKey('edit-handwriting'),
+              style: _secondaryAction(),
               onPressed: _openHandwritingEditor,
               icon: const Icon(Icons.draw_outlined),
-              label: const Text('Edit Handwriting'),
+              label: Text(t.editSign),
             ),
           ),
-          if (showRotateHint) ...[
-            const SizedBox(height: 10),
-            _buildPersistentRotateHint(t),
-          ],
           const SizedBox(height: 12),
           Row(
             children: [
@@ -3238,20 +3358,20 @@ class _HomeScreenState extends State<HomeScreen>
                   style: FilledButton.styleFrom(
                     minimumSize: const Size(0, 52),
                   ),
-                  onPressed: _showSign,
+                  onPressed: _hasHandwriting ? _showSign : null,
                   icon: const Icon(Icons.fullscreen),
                   label: Text(t.show),
                 ),
               ),
               const SizedBox(width: 10),
               Tooltip(
-                message: 'Share image',
+                message: _hasHandwriting ? t.shareImage : t.drawMessage,
                 child: SizedBox(
                   width: 54,
                   height: 52,
                   child: FilledButton(
                     key: const ValueKey('share-created-image'),
-                    style: FilledButton.styleFrom(padding: EdgeInsets.zero),
+                    style: _secondaryAction(iconOnly: true),
                     onPressed: _hasHandwriting ? _shareCreatedImage : null,
                     child: const Icon(Icons.ios_share),
                   ),
@@ -3259,6 +3379,10 @@ class _HomeScreenState extends State<HomeScreen>
               ),
             ],
           ),
+          if (showRotateHint && constraints.maxHeight >= 400) ...[
+            const SizedBox(height: 10),
+            _buildPersistentRotateHint(t),
+          ],
         ],
       ),
     );
@@ -3295,22 +3419,20 @@ class _HomeScreenState extends State<HomeScreen>
                         style: FilledButton.styleFrom(
                           minimumSize: const Size(0, 52),
                         ),
-                        onPressed: _showSign,
+                        onPressed: _hasHandwriting ? _showSign : null,
                         icon: const Icon(Icons.fullscreen),
                         label: Text(t.show),
                       ),
                     ),
                     const SizedBox(width: 10),
                     Tooltip(
-                      message: 'Share image',
+                      message: _hasHandwriting ? t.shareImage : t.drawMessage,
                       child: SizedBox(
                         width: 54,
                         height: 52,
                         child: FilledButton(
                           key: const ValueKey('share-created-image'),
-                          style: FilledButton.styleFrom(
-                            padding: EdgeInsets.zero,
-                          ),
+                          style: _secondaryAction(iconOnly: true),
                           onPressed:
                               _hasHandwriting ? _shareCreatedImage : null,
                           child: const Icon(Icons.ios_share),
@@ -3454,10 +3576,9 @@ class _HomeScreenState extends State<HomeScreen>
     AppLocalizations t,
     BoxConstraints constraints,
   ) {
-    final previewHeight =
-        (constraints.maxHeight - 150).clamp(130.0, 250.0).toDouble();
-
-    return Padding(
+    final previewHeight = _compactPreviewHeight(constraints);
+    return SingleChildScrollView(
+      key: ValueKey(_homeMode),
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -3476,11 +3597,12 @@ class _HomeScreenState extends State<HomeScreen>
           const SizedBox(height: 12),
           SizedBox(
             height: 52,
-            child: FilledButton.icon(
+            child: FilledButton.tonalIcon(
               key: const ValueKey('edit-concert'),
+              style: _secondaryAction(),
               onPressed: _openConcertPreviewPopup,
               icon: const Icon(Icons.tune),
-              label: const Text('Edit Concert Style'),
+              label: Text(t.editSign),
             ),
           ),
           const SizedBox(height: 12),
@@ -3499,13 +3621,13 @@ class _HomeScreenState extends State<HomeScreen>
               ),
               const SizedBox(width: 10),
               Tooltip(
-                message: 'Share image',
+                message: t.shareImage,
                 child: SizedBox(
                   width: 54,
                   height: 52,
                   child: FilledButton(
                     key: const ValueKey('share-created-image'),
-                    style: FilledButton.styleFrom(padding: EdgeInsets.zero),
+                    style: _secondaryAction(iconOnly: true),
                     onPressed: _shareCreatedImage,
                     child: const Icon(Icons.ios_share),
                   ),
@@ -3559,15 +3681,13 @@ class _HomeScreenState extends State<HomeScreen>
                     ),
                     const SizedBox(width: 10),
                     Tooltip(
-                      message: 'Share image',
+                      message: t.shareImage,
                       child: SizedBox(
                         width: 54,
                         height: 52,
                         child: FilledButton(
                           key: const ValueKey('share-created-image'),
-                          style: FilledButton.styleFrom(
-                            padding: EdgeInsets.zero,
-                          ),
+                          style: _secondaryAction(iconOnly: true),
                           onPressed: _shareCreatedImage,
                           child: const Icon(Icons.ios_share),
                         ),
@@ -3621,10 +3741,9 @@ class _HomeScreenState extends State<HomeScreen>
   ) {
     final hasLogo =
         _logoPath != null && _logoPath!.isNotEmpty && _logoExistsSync;
-    final previewHeight =
-        (constraints.maxHeight - 150).clamp(130.0, 250.0).toDouble();
-
-    return Padding(
+    final previewHeight = _compactPreviewHeight(constraints);
+    return SingleChildScrollView(
+      key: ValueKey(_homeMode),
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -3643,11 +3762,12 @@ class _HomeScreenState extends State<HomeScreen>
           const SizedBox(height: 12),
           SizedBox(
             height: 52,
-            child: FilledButton.icon(
+            child: FilledButton.tonalIcon(
               key: const ValueKey('edit-logo'),
+              style: _secondaryAction(),
               onPressed: _openLogoEditor,
               icon: const Icon(Icons.image_outlined),
-              label: const Text('Edit Logo'),
+              label: Text(hasLogo ? t.changeLogo : t.addLogo),
             ),
           ),
           const SizedBox(height: 12),
@@ -3659,20 +3779,24 @@ class _HomeScreenState extends State<HomeScreen>
                   style: FilledButton.styleFrom(
                     minimumSize: const Size(0, 52),
                   ),
-                  onPressed: _showSign,
+                  onPressed: hasLogo ? _showSign : null,
                   icon: const Icon(Icons.fullscreen),
                   label: Text(t.show),
                 ),
               ),
               const SizedBox(width: 10),
               Tooltip(
-                message: 'Share image',
+                message: !hasLogo
+                    ? t.choosePhoto
+                    : _logoRotation
+                        ? t.stopRotationToShare
+                        : t.shareImage,
                 child: SizedBox(
                   width: 54,
                   height: 52,
                   child: FilledButton(
                     key: const ValueKey('share-created-image'),
-                    style: FilledButton.styleFrom(padding: EdgeInsets.zero),
+                    style: _secondaryAction(iconOnly: true),
                     onPressed:
                         hasLogo && !_logoRotation ? _shareCreatedImage : null,
                     child: const Icon(Icons.ios_share),
@@ -3732,22 +3856,24 @@ class _HomeScreenState extends State<HomeScreen>
                         style: FilledButton.styleFrom(
                           minimumSize: const Size(0, 52),
                         ),
-                        onPressed: _showSign,
+                        onPressed: hasLogo ? _showSign : null,
                         icon: const Icon(Icons.fullscreen),
                         label: Text(t.show),
                       ),
                     ),
                     const SizedBox(width: 10),
                     Tooltip(
-                      message: 'Share image',
+                      message: !hasLogo
+                          ? t.choosePhoto
+                          : _logoRotation
+                              ? t.stopRotationToShare
+                              : t.shareImage,
                       child: SizedBox(
                         width: 54,
                         height: 52,
                         child: FilledButton(
                           key: const ValueKey('share-created-image'),
-                          style: FilledButton.styleFrom(
-                            padding: EdgeInsets.zero,
-                          ),
+                          style: _secondaryAction(iconOnly: true),
                           onPressed: hasLogo && !_logoRotation
                               ? _shareCreatedImage
                               : null,
@@ -4302,6 +4428,10 @@ class _HomeScreenState extends State<HomeScreen>
                           ),
                         );
                       }
+                      final compact =
+                          _fitsCompactDock(t, dockConstraints.maxWidth);
+                      final slot =
+                          (dockConstraints.maxWidth - 12) / items.length;
                       return ScrollableModeDock(
                         key: const ValueKey('animated-mode-dock'),
                         selectedItemKey: _modeItemKeys[_homeMode],
@@ -4309,7 +4439,11 @@ class _HomeScreenState extends State<HomeScreen>
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             for (final mode in items)
-                              _buildModeDockItem(t, mode),
+                              SizedBox(
+                                width: compact ? slot : null,
+                                child: _buildModeDockItem(t, mode,
+                                    compact: compact),
+                              ),
                           ],
                         ),
                       );
@@ -4587,13 +4721,13 @@ class _HomeScreenState extends State<HomeScreen>
                   ),
                   const SizedBox(width: 10),
                   Tooltip(
-                    message: 'Share image',
+                    message: t.shareImage,
                     child: SizedBox(
                       width: 54,
                       height: 52,
                       child: FilledButton(
                         key: const ValueKey('share-created-image'),
-                        style: FilledButton.styleFrom(padding: EdgeInsets.zero),
+                        style: _secondaryAction(iconOnly: true),
                         onPressed: isLogoMode && _logoRotation
                             ? null
                             : _shareCreatedImage,

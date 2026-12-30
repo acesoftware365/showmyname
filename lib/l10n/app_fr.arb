@@ -137,5 +137,14 @@
   "italicText": "Italique",
   "underlineText": "Souligné",
   "signIcon": "Icône",
-  "editSign": "Modifier"
+  "editSign": "Modifier",
+  "pickupShort": "Accueil",
+  "eventShort": "Événement",
+  "colorShort": "Couleur",
+  "drawShort": "Dessin",
+  "handwritingMode": "Écriture manuscrite",
+  "shareImage": "Partager l’image",
+  "choosePhoto": "Choisir une photo",
+  "drawMessage": "Écrire à la main",
+  "stopRotationToShare": "Désactivez la rotation pour partager une image"
 }

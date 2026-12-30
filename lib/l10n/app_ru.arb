@@ -137,5 +137,14 @@
   "italicText": "Курсив",
   "underlineText": "Подчёркивание",
   "signIcon": "Значок",
-  "editSign": "Изменить"
+  "editSign": "Изменить",
+  "pickupShort": "Встреча",
+  "eventShort": "Событие",
+  "colorShort": "Цвет",
+  "drawShort": "Рисунок",
+  "handwritingMode": "От руки",
+  "shareImage": "Поделиться изображением",
+  "choosePhoto": "Выбрать фото",
+  "drawMessage": "Написать от руки",
+  "stopRotationToShare": "Отключите смену изображений для отправки одного фото"
 }

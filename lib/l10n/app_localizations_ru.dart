@@ -494,4 +494,32 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get editSign => 'Изменить';
+
+  @override
+  String get pickupShort => 'Встреча';
+
+  @override
+  String get eventShort => 'Событие';
+
+  @override
+  String get colorShort => 'Цвет';
+
+  @override
+  String get drawShort => 'Рисунок';
+
+  @override
+  String get handwritingMode => 'От руки';
+
+  @override
+  String get shareImage => 'Поделиться изображением';
+
+  @override
+  String get choosePhoto => 'Выбрать фото';
+
+  @override
+  String get drawMessage => 'Написать от руки';
+
+  @override
+  String get stopRotationToShare =>
+      'Отключите смену изображений для отправки одного фото';
 }

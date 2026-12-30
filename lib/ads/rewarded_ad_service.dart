@@ -137,13 +137,11 @@ class RewardedAdService {
     _showing = true;
 
     final completer = Completer<bool>();
-    var displayStarted = false;
     var rewarded = false;
     final health = AdHealthManager.instance;
 
     ad.fullScreenContentCallback = FullScreenContentCallback(
       onAdShowedFullScreenContent: (_) {
-        displayStarted = true;
         health.markShowed(_slot);
       },
       onAdDismissedFullScreenContent: (ad) {
@@ -152,19 +150,18 @@ class RewardedAdService {
         health.markDismissed(_slot);
         unawaited(preload());
         if (!completer.isCompleted) {
-          completer.complete(displayStarted || rewarded);
+          completer.complete(rewarded);
         }
       },
       onAdFailedToShowFullScreenContent: (ad, error) {
         ad.dispose();
         _showing = false;
         unawaited(preload());
-        if (!completer.isCompleted) completer.complete(displayStarted);
+        if (!completer.isCompleted) completer.complete(false);
       },
     );
 
     try {
-      displayStarted = true;
       await ad.show(
         onUserEarnedReward: (_, __) {
           rewarded = true;
@@ -172,6 +169,7 @@ class RewardedAdService {
         },
       );
     } catch (_) {
+      ad.dispose();
       _showing = false;
       unawaited(preload());
       if (!completer.isCompleted) completer.complete(false);
@@ -182,7 +180,7 @@ class RewardedAdService {
       onTimeout: () {
         _showing = false;
         unawaited(preload());
-        return displayStarted || rewarded;
+        return false;
       },
     );
   }

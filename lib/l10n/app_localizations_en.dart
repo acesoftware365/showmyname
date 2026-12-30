@@ -494,4 +494,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editSign => 'Edit';
+
+  @override
+  String get pickupShort => 'Pickup';
+
+  @override
+  String get eventShort => 'Event';
+
+  @override
+  String get colorShort => 'Color';
+
+  @override
+  String get drawShort => 'Draw';
+
+  @override
+  String get handwritingMode => 'Handwriting';
+
+  @override
+  String get shareImage => 'Share image';
+
+  @override
+  String get choosePhoto => 'Choose a photo';
+
+  @override
+  String get drawMessage => 'Draw a message';
+
+  @override
+  String get stopRotationToShare => 'Turn off rotation to share one image';
 }

@@ -1,5 +1,7 @@
 // Path: lib/main.dart
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
@@ -11,13 +13,28 @@ import 'l10n/app_localizations.dart';
 import 'services/analytics/analytics_service.dart';
 import 'services/subscription/subscription_manager.dart';
 
-Future<void> main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  await AnalyticsService.init();
-  await AnalyticsService.logAppOpen();
-  await MobileAds.instance.initialize();
-  await SubscriptionManager.init();
   runApp(const _Bootstrap());
+
+  // Store, ads, and analytics can depend on services outside the app. Never
+  // block the first Flutter frame while those services become available.
+  unawaited(_initializeBackgroundServices());
+}
+
+Future<void> _initializeBackgroundServices() async {
+  try {
+    await AnalyticsService.init();
+    await AnalyticsService.logAppOpen();
+  } catch (_) {}
+
+  try {
+    await MobileAds.instance.initialize();
+  } catch (_) {}
+
+  try {
+    await SubscriptionManager.init();
+  } catch (_) {}
 }
 
 class _Bootstrap extends StatefulWidget {

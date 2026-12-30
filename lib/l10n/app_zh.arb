@@ -137,5 +137,14 @@
   "italicText": "斜体",
   "underlineText": "下划线",
   "signIcon": "图标",
-  "editSign": "编辑"
+  "editSign": "编辑",
+  "pickupShort": "接机",
+  "eventShort": "活动",
+  "colorShort": "颜色",
+  "drawShort": "手写",
+  "handwritingMode": "手写",
+  "shareImage": "分享图片",
+  "choosePhoto": "选择照片",
+  "drawMessage": "手写留言",
+  "stopRotationToShare": "关闭轮播以分享单张图片"
 }

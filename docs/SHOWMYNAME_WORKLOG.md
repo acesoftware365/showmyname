@@ -6,6 +6,19 @@ This file is the project memory for the recent ShowMyName UI/UX work. Keep it up
 
 ## Product Direction
 
+### Ongoing UX priority
+
+The user's standing priority is to make ShowMyName dramatically easier and more useful to operate. For every UI change, favor the shortest clear path from choosing a mode to showing the sign:
+
+- Keep the primary action obvious; give secondary controls clear labels and place them close to the content they change.
+- Make the live preview match the fullscreen result, including text size, backgrounds, images, and effects.
+- Check narrow phones, landscape, tablets, and foldable layouts for clipping, overlap, tiny controls, and hidden actions.
+- Give disabled actions an understandable reason and re-enable them as soon as their requirements are met.
+- Keep text readable from a distance, touch targets comfortable, and settings discoverable without crowding the main screen.
+- Prefer direct user-visible improvements over decorative changes that make the app harder to use.
+
+Review these points when implementing or testing future screens; this is an ongoing product requirement.
+
 ShowMyName should feel like a premium dark iOS-style sign app with purple neon accents, rounded cards, glassy panels, a large live preview, and a simple bottom mode selector.
 
 The main split is:
